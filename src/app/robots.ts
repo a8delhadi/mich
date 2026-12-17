@@ -1,13 +1,6 @@
-import { MetadataRoute } from 'next'
-import external from './sources/external'
- 
+import type { MetadataRoute } from "next";
+import { siteUrl } from "@/content/site";
+
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: '/private/',
-    },
-    sitemap: external.domain + '/sitemap.xml',
-  }
+  return { rules: { userAgent: "*", allow: "/" }, sitemap: `${siteUrl}/sitemap.xml` };
 }

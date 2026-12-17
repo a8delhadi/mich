@@ -1,36 +1,22 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-let locales = ['en', 'es']
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { locales } from "./content/i18n";
+
+const publicFile = /\.(png|jpg|jpeg|webp|xml|txt|svg|ico|pdf|mp4)$/i;
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl
-  const allowedFileExtensions = /\.(png|jpg|jpeg|webp|xml|txt|svg|ico|pdf|mp4)$/i;
+  const { pathname } = request.nextUrl;
+  if (publicFile.test(pathname) || locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) return;
 
-  const pathnameHasLocale = locales.some(
-    (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
-  )
+  const lang = request.headers.get("accept-language")?.split(";")[0].includes("es") ? "es" : "en";
 
-  const isSpanish = request.headers.get('accept-language')?.split(';')[0].includes('es');
-  const isPostPath = pathname.startsWith('/post/')
-  
-  const isPublic = allowedFileExtensions.test(pathname);
-
-  if (pathname === '/') {
-    request.nextUrl.pathname = `/${isSpanish ? locales[1] : locales[0]}`
-    return NextResponse.rewrite(request.nextUrl)
-  }  
-  
-  if (pathnameHasLocale || isPostPath || isPublic) return
- 
-  const locale = isSpanish ? locales[1] : locales[0]
-
-  request.nextUrl.pathname = `/${locale}/${pathname}`
-  
-  return NextResponse.redirect(request.nextUrl)
+  // The bare address shows the page itself; other addresses move to their language.
+  if (pathname === "/") {
+    request.nextUrl.pathname = `/${lang}`;
+    return NextResponse.rewrite(request.nextUrl);
+  }
+  request.nextUrl.pathname = `/${lang}${pathname}`;
+  return NextResponse.redirect(request.nextUrl);
 }
- 
-export const config = {
-  matcher: [
-    '/((?!_next).*)',
-  ],
-}
+
+export const config = { matcher: ["/((?!_next|_vercel).*)"] };

@@ -1,106 +1,85 @@
-import { Metadata } from "next";
-import BoxContent from "../components/boxContent";
-import DetailItem from "../components/detailItem";
-import TechItem from "../components/tech_item";
-import createPageMetadata from "../sources/metadata";
-import { getDictionary } from "./dictionaries";
-import techStack from "../sources/techStack";
+import type { Metadata } from "next";
+import { TbDownload, TbExternalLink } from "react-icons/tb";
+import { toLocale } from "@/content/i18n";
+import { getProject } from "@/content/projects";
+import { applications, getUi, profile, relevantProjects, technologies } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
+import { ProjectChip } from "../components/ProjectCard";
+import TechTiles from "../components/TechTiles";
 
-export async function generateMetadata({
-  params: { lang },
-}: {
-  params: { lang: string };
-}): Promise<Metadata> {
-  const dict = getDictionary(lang);
+type Props = { params: { lang: string } };
 
-  return createPageMetadata({
-    title: dict.metadata.title,
-    thumbnail: dict.metadata.thumbnail,
-    page: {
-      title: dict.metadata.home.title,
-      description: dict.metadata.home.description,
-    },
-  });
+export function generateMetadata({ params }: Props): Metadata {
+  const lang = toLocale(params.lang);
+  const ui = getUi(lang).home;
+  return {
+    ...pageMetadata({ lang, path: "", title: ui.metaTitle, description: ui.metaDescription }),
+    title: { absolute: ui.metaTitle },
+  };
 }
 
-const tech = [0, 1, 2, 23, 3, 13, 6, 7, 24, 5, 19];
+export default function Home({ params }: Props) {
+  const lang = toLocale(params.lang);
+  const ui = getUi(lang);
+  const relevant = relevantProjects.flatMap((slug) => getProject(slug) ?? []);
 
-const applications = [8, 9, 10, 11, 12];
-
-export default async function Home({
-  params: { lang },
-}: {
-  params: { lang: string };
-}) {
-  const dict = getDictionary(lang);
   return (
     <>
-      <article className="flex flex-col lg:grid lg:grid-cols-6 gap-2.5 sm:gap-6 w-full">
-        <BoxContent
-          className="animate-delay-0 lg:col-span-4"
-          title={dict.home.about_me.title}
-        >
-          {dict.home.about_me.description
-            .split("\n")
-            .map((paragraph, index) => (
-              <p className="mb-2" key={index}>
-                {paragraph}
-              </p>
-            ))}
-        </BoxContent>
+      <section className="wide rise flex flex-col gap-4 sm:gap-6">
+        <h1 className="sr-only">
+          {profile.name} — {ui.role}
+        </h1>
+        <h2 className="title">{ui.home.aboutTitle}</h2>
+        {ui.home.about.map((paragraph) => (
+          <p key={paragraph} className="lead">
+            {paragraph}
+          </p>
+        ))}
+      </section>
 
-        <BoxContent
-          className="lg:col-span-2 animate-delay-100"
-          title={dict.home.personal_info.title}
-        >
-          <DetailItem
-            title={dict.detail_item.emailText}
-            description={dict.email}
-          />
-          <DetailItem
-            title={dict.detail_item.birthdayText}
-            description={dict.birthday}
-          />
-          <DetailItem
-            title={dict.detail_item.nationality}
-            description={dict.nationality}
-          />
-          <DetailItem
-            title={dict.detail_item.phone}
-            description={dict.number}
-          />
-        </BoxContent>
-        <BoxContent
-          className="lg:col-span-3 animate-delay-200"
-          title={dict.home.tech_stack.title}
-        >
-          <ul className="flex flex-wrap gap-2">
-            {tech.map((el, index) => (
-              <TechItem
-                height={16}
-                icon={techStack[el].icon}
-                text={techStack[el].text}
-                key={index}
-              />
-            ))}
-          </ul>
-        </BoxContent>
-        <BoxContent
-          className="lg:col-span-3 animate-delay-300"
-          title={dict.home.applications.title}
-        >
-          <ul className="flex flex-wrap gap-2">
-            {applications.map((el, index) => (
-              <TechItem
-                height={16}
-                icon={techStack[el].icon}
-                text={techStack[el].text}
-                key={index}
-              />
-            ))}
-          </ul>
-        </BoxContent>
-      </article>
+      <section className="wide flex flex-col gap-4">
+        <h2 className="subtitle">{ui.home.relevantTitle}</h2>
+        <p className="lead">{ui.home.relevant}</p>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {relevant.map((project) => (
+            <ProjectChip key={project.slug} project={project} lang={lang} />
+          ))}
+        </ul>
+      </section>
+
+      <section className="wide flex flex-col gap-4">
+        <h2 className="subtitle">{ui.home.workTitle}</h2>
+        <p className="lead">
+          {ui.home.work}{" "}
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="font-bold text-mist underline-offset-4 hover:underline">
+            {ui.home.workLink}
+          </a>
+          .
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {profile.cv.map((cv) => (
+            <a key={cv.href} href={cv.href} download className="btn">
+              <TbDownload aria-hidden className="size-4" />
+              {cv.label}
+            </a>
+          ))}
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn">
+            <TbExternalLink aria-hidden className="size-4" />
+            {ui.home.workLink}
+          </a>
+        </div>
+      </section>
+
+      <div className="wide grid gap-8 sm:grid-cols-2">
+        <section className="flex flex-col gap-4">
+          <h2 className="subtitle">{ui.home.technologies}</h2>
+          <TechTiles names={technologies} />
+        </section>
+        <section className="flex flex-col gap-4">
+          <h2 className="subtitle">{ui.home.applications}</h2>
+          <TechTiles names={applications} />
+        </section>
+      </div>
     </>
   );
 }

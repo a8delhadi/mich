@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply bg-night font-sans text-white antialiased;
+  }
+
+  /* Fine grain over the whole page. */
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -10;
+    pointer-events: none;
+    background: url("/noise.webp") top / 160px;
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.peach");
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .wide {
+    @apply mx-auto w-full max-w-wide px-4;
+  }
+
+  .title {
+    @apply font-slab text-3xl font-bold text-mist sm:text-4xl;
+  }
+
+  .subtitle {
+    @apply font-slab text-2xl font-bold text-mist;
+  }
+
+  .lead {
+    @apply text-lg/[26px] sm:text-xl/[30px];
+  }
+
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm transition-all hover:-translate-y-1 hover:rotate-1 hover:bg-mauve/50;
+  }
+
+  /* Cards lift and tilt under the pointer. */
+  .lift {
+    @apply transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-1 group-hover:bg-steel/10;
+  }
+
+  .fade-down {
+    -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent);
+    mask-image: linear-gradient(to bottom, #000 10%, transparent);
+  }
+}
+
+/* Movement only, no opacity, so the first paint is not delayed. */
+.rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(14px);
+  }
+}
+
+.snow {
+  animation: snow linear infinite;
+  will-change: transform;
+}
+
+@keyframes snow {
+  to {
+    transform: translate3d(0, var(--tile), 0);
+  }
+}
+
+.sway {
+  animation: sway 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-24px);
+  }
+  to {
+    transform: translateX(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

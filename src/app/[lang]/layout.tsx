@@ -1,44 +1,57 @@
-import "../style/globals.css";
-import Footer from "../components/footer";
-import { poppins } from "../utils/fonts";
-import { SpeedInsights } from '@vercel/speed-insights/next';
-import { Analytics } from "@vercel/analytics/react"
-import Navigation from "../components/navigation";
-import Personal from "../components/personal";
-import davidquintr from "../sources/davidquintr.json"
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import type { Metadata, Viewport } from "next";
+import { Poppins, Roboto_Slab } from "next/font/google";
+import { notFound } from "next/navigation";
+import { isLocale, locales } from "@/content/i18n";
+import { getUi, profile, siteUrl } from "@/content/site";
+import BottomNav from "../components/BottomNav";
+import Header from "../components/Header";
 import Snow from "../components/Snow";
+import "../globals.css";
 
-export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#c6ceff" },
-    { media: "(prefers-color-scheme: dark)", color: "#263365" },
-  ],
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-poppins", display: "swap" });
+const robotoSlab = Roboto_Slab({ subsets: ["latin"], variable: "--font-roboto-slab", display: "swap" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: { default: profile.name, template: `%s - ${profile.name}` },
+  icons: { icon: [{ url: "/icon_light.svg" }, { url: "/icon_dark.svg", media: "(prefers-color-scheme: dark)" }] },
 };
 
-export async function generateStaticParams() {
-  return [{ lang: 'en' }, { lang: 'es' }]
-}
+export const viewport: Viewport = { themeColor: "#141e38" };
 
-export default async function LangLayout({ children, params: { lang } }: { children: React.ReactNode, params: { lang: string } }) {
+export const generateStaticParams = () => locales.map((lang) => ({ lang }));
+
+export default function RootLayout({ children, params: { lang } }: { children: React.ReactNode; params: { lang: string } }) {
+  if (!isLocale(lang)) notFound();
+
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    url: siteUrl,
+    image: `${siteUrl}/avatar.png`,
+    jobTitle: getUi(lang).role,
+    sameAs: [profile.github, profile.linkedin],
+  };
 
   return (
-    <html lang={lang}>
-      <body
-        className={`flex flex-col ${poppins.className} bg-light-background dark:bg-dark-background min-h-screen mx-auto flex-grow relative`}
-      >
-        <script type="application/ld+json" id="schema-org" dangerouslySetInnerHTML={{__html: JSON.stringify(davidquintr)}}></script>
-        <Navigation lang={lang}/>
-        <Personal lang={lang} />
-        <main className="max-w-[1400px] w-full mx-auto flex-1 z-10 px-4 lg:px-12">
-          {children}
-        </main>
-        <span className="bg-light-blue-400 size-60 sm:size-72 xl:size-80 rounded-full fixed right-0 z-0 blur-[256px] animate-pulse animate-duration-[5000ms]"></span>
-        <span className="bg-light-blue-400 size-40 sm:size-48 xl:size-60 opacity-75 rounded-full fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 blur-[256px] z-0 animate-pulse animate-duration-[10500ms]"></span>
-        <span className="bg-light-blue-400 size-60 sm:size-72 xl:size-80 rounded-full fixed left-0 bottom-0 blur-[256px] z-0 animate-pulse animate-duration-[8600ms]"></span>
-        <Footer lang={lang}/>
-        <SpeedInsights />
-        <Analytics />
+    <html lang={lang} className={`${poppins.variable} ${robotoSlab.variable}`}>
+      <body className="relative flex min-h-screen flex-col gap-12">
+        <div aria-hidden className="pointer-events-none fixed left-0 top-0 -z-20 h-dvh w-full bg-gradient-to-b from-dusk to-transparent" />
+        <Header lang={lang} />
+        <main className="flex flex-1 flex-col gap-12 pb-32">{children}</main>
+        <BottomNav lang={lang} />
         <Snow />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+        {/* These scripts only exist on Vercel. */}
+        {process.env.VERCEL && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );

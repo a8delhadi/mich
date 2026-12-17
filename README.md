@@ -1,54 +1,34 @@
-<div align="center">
-    <img src="./public/davidquint-photo.png"  width="128px"></img>
-    <h1>David Quintanilla Ruiz Portfolio</h1>
-    <p>Collection of all my progress in System Engineering and my professional career as Web Developer and UI/UX Designer</p>
-</div>
+# Abdelhadi HADDADI — Portfolio
 
-<div align="center">
-    <img src="https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white" alt="Next JS">
-    <img src="https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&color=black" alt="tailwind">
-    <img src="https://img.shields.io/badge/figma-%23F24E1E.svg?style=for-the-badge&logo=figma&color=black" alt="Figma">
-    <img src="https://img.shields.io/badge/markdown-%23000000.svg?style=for-the-badge&logo=markdown&logoColor=white" alt="Markdow">
+Next.js 14 and Tailwind CSS, in English and Spanish: home, projects with a case study each, services and a blog.
 
-</div>
+## Run it
 
-## About this
+```bash
+npm install
+npm run dev
+```
 
-This is a collection of all my progress in my college career, self learn and professional career, this represents my peak as developer and designer, also the sense of everything related to Software Development.
+## Change the content
 
-Also, a blog where i will be commenting all my progress in long projects or tiny functions that can be interesting.
+| What | Where |
+| --- | --- |
+| Name, links, email, CV, interface texts | `src/content/site.ts` |
+| Projects and case studies | `src/content/projects.ts` |
+| Screenshots and logo of a project | `public/work/<slug>/` (`cover.webp`, `logo.webp`, `1.webp`…) |
+| Social card of a project | `public/projects/<slug>.jpg` |
+| Photo | `public/avatar.png` |
+| Blog articles | Markdown files in `posts/`, with `title`, `description` and `date` |
 
-Im open to work. :D
+## Deploy
 
-## Local install
+Set `NEXT_PUBLIC_SITE_URL` to the public address.
 
-I uses a series of packages for enhance my portfolio.
-For all this, `npm install` and continue for each item.
+The contact form opens the visitor's mail app. To send from the page instead, set
+`NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID` and `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`.
 
-## To do
-1. 📕 Remove the blog HAHAHAHA.
+## Credits
 
-
-## Completed
-1. ☀️ Light Mode.
-2. 📕 Blog for long projects.
-3. 📘 Introduce `EXPEDOC`, actually im not abled to put anything.
-5. 🇳🇮 Switch to Spanish as Language.
-
-## View on Live
-
-You can only access [davidquint.com](http://davidquintr.com/), or if I've lost access to the domain, use [davidquintr.vercel.app](https://davidquintr.vercel.app/).
-
-
-<div >
-    <a href="https://github.com/davidquintr/portfolio/blob/main/LICENSE">
-        <img src="https://img.shields.io/badge/License-MIT-orange.svg">
-    </a>
-    <img src="https://img.shields.io/badge/Open%20to%20Work-IDK-orange">  
-    <a href="https://www.davidquintr.com/">
-        <img src="https://img.shields.io/badge/Portfolio-Visit-0067c7">
-    </a>
-    <a href="https://www.wikiwand.com/es/Universidad_Centroamericana">
-        <img src="https://img.shields.io/badge/🇳🇮%20Somos%20UCA-002044">
-    </a>
-</div>
+Started from the open-source portfolio by [David Quintanilla](https://github.com/davidquintr/portfolio),
+MIT licensed (see `LICENSE`). The design follows the look of his current site, [davidquintr.com](https://davidquintr.com/),
+rewritten here from scratch.
